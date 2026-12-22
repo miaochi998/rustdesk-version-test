@@ -872,7 +872,7 @@ jobs:
           - {
               arch: aarch64,
               target: aarch64-apple-ios,
-              os: macos-15, # arm64；macos-latest 排队后未分配 runner 即被取消，改用已验证的 macOS 15 镜像
+              os: macos-15-intel, # arm64 池排队 15 分钟被取消；Intel 池可立即分配 runner，用于编译 arm64 iOS 产物
               vcpkg-triplet: arm64-ios,
             }
     steps:
@@ -1059,8 +1059,19 @@ jobs:
           popd
 
       - name: Install build runtime
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
         run: |
-          brew install llvm create-dmg
+          # Homebrew 的无版本 llvm 已不再提供 macOS x86_64 预编译瓶，Intel 上会从源码编译数小时；
+          # 改用仍有 macOS 15 Intel 瓶的 llvm@17，并加入 PATH/LIBCLANG_PATH。
+          if [[ "${{ matrix.job.arch }}" == "x86_64" ]]; then
+              brew install llvm@17 create-dmg
+              echo "$(brew --prefix llvm@17)/bin" >> "$GITHUB_PATH"
+              echo "LIBCLANG_PATH=$(brew --prefix llvm@17)/lib" >> "$GITHUB_ENV"
+          else
+              brew install llvm create-dmg
+          fi
           # pkg-config is handled in a separate step, because it may be already installed by `macos-latest`(14.7.1) runner
           if command -v pkg-config &>/dev/null; then
               echo "pkg-config is already installed"
