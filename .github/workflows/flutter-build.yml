@@ -872,7 +872,7 @@ jobs:
           - {
               arch: aarch64,
               target: aarch64-apple-ios,
-              os: macos-15-intel, # arm64 池排队 15 分钟被取消；Intel 池可立即分配 runner，用于编译 arm64 iOS 产物
+              os: macos-26-intel, # arm64 池排队 15 分钟被取消；macOS 26 Intel 池有可用 runner，用于编译 arm64 iOS 产物
               vcpkg-triplet: arm64-ios,
             }
     steps:
