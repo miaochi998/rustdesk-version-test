@@ -2905,11 +2905,16 @@ jobs:
       - name: Enable armv7 emulation for run-on-arch
         if: ${{ matrix.job.arch == 'armv7' }}
         run: |
-          # 32-bit ARM 容器在 arm64 runner 上需要 binfmt/QEMU；前几轮有 runner 未注册导致 exec format error。
+          # 32-bit ARM 容器在 arm64 runner 上需要 binfmt/QEMU；Ubuntu 22.04 的 qemu-user-static
+          # 未提供 update-binfmts 条目，直接向内核 binfmt_misc 注册 qemu-arm 并校验。
           sudo apt-get update -q -y
           sudo apt-get install -y --reinstall qemu-user-static binfmt-support
-          sudo update-binfmts --enable qemu-arm || true
-          sudo systemctl restart systemd-binfmt || true
+          sudo mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc 2>/dev/null || true
+          if [ ! -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
+            echo ':qemu-arm:M::\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/qemu-arm-static:CF' | sudo tee /proc/sys/fs/binfmt_misc/register >/dev/null
+          fi
+          test -e /proc/sys/fs/binfmt_misc/qemu-arm
+          cat /proc/sys/fs/binfmt_misc/qemu-arm
 
       - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
         name: Build rustdesk sciter binary for ${{ matrix.job.arch }}
