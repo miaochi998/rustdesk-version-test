@@ -872,7 +872,7 @@ jobs:
           - {
               arch: aarch64,
               target: aarch64-apple-ios,
-              os: macos-latest,
+              os: macos-15, # arm64；macos-latest 排队后未分配 runner 即被取消，改用已验证的 macOS 15 镜像
               vcpkg-triplet: arm64-ios,
             }
     steps:
@@ -993,7 +993,7 @@ jobs:
         job:
           - {
               target: x86_64-apple-darwin,
-              os: macos-26-intel, #macos-latest or macos-14 use M1 now, https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#:~:text=14%20GB-,macos%2Dlatest%20or%20macos%2D14,-The%20macos%2Dlatestlabel
+              os: macos-15-intel, # 1.4.9 构建验证可用；macos-26-intel 上 brew install llvm 长时间卡住
               extra-build-args: "",
               extra-cargo-features: "",
               arch: x86_64,
