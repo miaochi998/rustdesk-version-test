@@ -2901,6 +2901,15 @@ jobs:
           RUST_TOOLCHAIN_VERSION=$(cargo --version | awk '{print $2}')
           echo "RUST_TOOLCHAIN_VERSION=$RUST_TOOLCHAIN_VERSION" >> $GITHUB_ENV
 
+      - name: Enable armv7 emulation for run-on-arch
+        if: ${{ matrix.job.arch == 'armv7' }}
+        run: |
+          # 32-bit ARM 容器在 arm64 runner 上需要 binfmt/QEMU；前几轮有 runner 未注册导致 exec format error。
+          sudo apt-get update -q -y
+          sudo apt-get install -y --reinstall qemu-user-static binfmt-support
+          sudo update-binfmts --enable qemu-arm || true
+          sudo systemctl restart systemd-binfmt || true
+
       - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
         name: Build rustdesk sciter binary for ${{ matrix.job.arch }}
         id: vcpkg
