@@ -1748,6 +1748,12 @@ jobs:
           name: librustdesk.so.${{ matrix.job.target }}
           path: ./target/${{ matrix.job.target }}/release/liblibrustdesk.so
 
+      - name: Use Maven Central mirror for Gradle
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp "${{ github.workspace }}/.github/scripts/maven-central-mirror.init.gradle" "$HOME/.gradle/init.d/"
+
       - name: Build rustdesk
         shell: bash
         env:
@@ -1963,6 +1969,12 @@ jobs:
         with:
           name: librustdesk.so.i686-linux-android
           path: ./flutter/android/app/src/main/jniLibs/x86
+
+      - name: Use Maven Central mirror for Gradle
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp "${{ github.workspace }}/.github/scripts/maven-central-mirror.init.gradle" "$HOME/.gradle/init.d/"
 
       - name: Build rustdesk
         shell: bash

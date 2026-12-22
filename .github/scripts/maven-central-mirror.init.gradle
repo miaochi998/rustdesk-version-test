@@ -1,0 +1,26 @@
+// BNYC CI: Maven Central has been returning HTTP 429 on GitHub-hosted runners.
+// Rewrite Maven Central repository URLs to Google's hosted Maven Central mirror.
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def rewriteMavenCentral = { repositories ->
+    repositories.all { repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            def u = repo.url.toString()
+            if (u.startsWith('https://repo.maven.apache.org/maven2') || u.startsWith('https://repo1.maven.org/maven2')) {
+                repo.setUrl(mirrorUrl)
+                logger.lifecycle("BNYC CI: Maven Central mirror enabled for ${u}")
+            }
+        }
+    }
+}
+
+settingsEvaluated { settings ->
+    rewriteMavenCentral(settings.pluginManagement.repositories)
+    rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects {
+    rewriteMavenCentral(buildscript.repositories)
+    rewriteMavenCentral(repositories)
+}
